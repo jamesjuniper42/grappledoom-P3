@@ -19,11 +19,11 @@ class WeaponWheel : EventHandler
 	const SLOW_SCALE = 0.3;      // game speed while the wheel is up
 	const FADE_MS = 120;         // fade-in time
 
-	bool isOpen;
-	int selIdx;
-	int openMs;
-	Actor wheelPawn;             // the pawn that opened it: if it changes, the wheel closes
-	Shape2D shp;
+	ui bool isOpen;
+	ui int selIdx;
+	ui int openMs;
+	ui Actor wheelPawn;          // the pawn that opened it: if it changes, the wheel closes
+	ui Shape2D shp;
 
 	// The wheel's weapons, clockwise from the top.
 	static clearscope String WheelName(int i)
