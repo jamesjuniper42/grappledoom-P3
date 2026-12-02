@@ -24,6 +24,8 @@ class WeaponWheel : EventHandler
 	ui int openMs;
 	ui Actor wheelPawn;          // the pawn that opened it: if it changes, the wheel closes
 	ui Shape2D shp;
+	ui double wantScale;         // game speed we want (1.0 or SLOW_SCALE); 0 means "not set yet"
+	ui double appliedScale;      // what i_timescale was last set to
 
 	// The wheel's weapons, clockwise from the top.
 	static clearscope String WheelName(int i)
@@ -72,11 +74,23 @@ class WeaponWheel : EventHandler
 		return 0;
 	}
 
+	// The engine only lets MENU code change i_timescale, so SetSlow just records what we want.
+	// UiTick then opens WheelGateMenu (an invisible one-tick menu), which calls ApplyScale().
 	ui void SetSlow(bool on)
 	{
-		if (netgame) return;
-		CVar cv = CVar.FindCVar('i_timescale');
-		if (cv) cv.SetFloat(on ? SLOW_SCALE : 1.0);
+		wantScale = on ? SLOW_SCALE : 1.0;
+	}
+
+	// Called from WheelGateMenu.Ticker (menu code).
+	ui void ApplyScale()
+	{
+		double v = wantScale > 0 ? wantScale : 1.0;
+		if (!netgame)
+		{
+			CVar cv = CVar.FindCVar('i_timescale');
+			if (cv) cv.SetFloat(v);
+		}
+		appliedScale = v;
 	}
 
 	ui void OpenWheel()
@@ -148,6 +162,14 @@ class WeaponWheel : EventHandler
 
 	override void UiTick()
 	{
+		// bring i_timescale in line with what we want (never in net games: the engine refuses)
+		double want = wantScale > 0 ? wantScale : 1.0;
+		double have = appliedScale > 0 ? appliedScale : 1.0;
+		if (want != have && !netgame && !Menu.GetCurrentMenu())
+		{
+			Menu.SetMenu("WheelGate");
+		}
+
 		if (!isOpen) return;
 		Actor pm = players[consoleplayer].mo;
 		if (gamestate != GS_LEVEL || !pm || pm != wheelPawn || pm.health <= 0 || Menu.GetCurrentMenu())
@@ -166,18 +188,6 @@ class WeaponWheel : EventHandler
 		class<Weapon> w = WheelClass(idx);
 		if (!pm || pm.health <= 0 || !w || !pm.FindInventory(w)) return;
 		pm.A_SelectWeapon(w);
-	}
-
-	override void WorldLoaded(WorldEvent e)
-	{
-		CVar cv = CVar.FindCVar('i_timescale');
-		if (cv && !multiplayer) cv.SetFloat(1.0);
-	}
-
-	override void WorldUnloaded(WorldEvent e)
-	{
-		CVar cv = CVar.FindCVar('i_timescale');
-		if (cv && !multiplayer) cv.SetFloat(1.0);
 	}
 
 	// ---- drawing ----
@@ -280,5 +290,30 @@ class WeaponWheel : EventHandler
 			Screen.DrawText(f, Font.CR_GOLD, cx - tw * 0.5, cy - th * 0.5, nm,
 				DTA_ScaleX, 2.0, DTA_ScaleY, 2.0, DTA_Alpha, fade);
 		}
+	}
+}
+
+
+// Invisible menu, open for exactly one tick: menu code is the only place the engine lets a
+// script change the i_timescale CVar. WeaponWheel.UiTick opens it with Menu.SetMenu("WheelGate")
+// (see menudef.txt); its Ticker applies the wanted speed and closes it again.
+class WheelGateMenu : ListMenu
+{
+	override void Init(Menu parent, ListMenuDescriptor desc)
+	{
+		Super.Init(parent, desc);
+		DontDim = true;
+		DontBlur = true;
+	}
+
+	override void Ticker()
+	{
+		WeaponWheel h = WeaponWheel(EventHandler.Find("WeaponWheel"));
+		if (h) h.ApplyScale();
+		Close();
+	}
+
+	override void Drawer()
+	{
 	}
 }
