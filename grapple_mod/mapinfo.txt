@@ -1,6 +1,7 @@
 gameinfo
 {
 	PlayerClasses = "GrapplePlayer"
+	AddEventHandlers = "WeaponWheel"
 }
 
 // New Game (menu or console "newgame") starts the tutorial instead of the IWAD's MAP01.

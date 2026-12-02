@@ -8,6 +8,7 @@ version "4.0"
 #include "wave.zs"
 #include "worm.zs"
 #include "revive.zs"
+#include "wheel.zs"
 
 // ---------------------------------------------------------------------------
 // Small glowing dot used to draw the rope. Lives 2 tics; the player spawns a

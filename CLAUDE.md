@@ -18,6 +18,7 @@ grapple_mod/
   traffic.zs             TrackGeom (lane math), TrafficCar (+4 colors), TrafficSpawner
   cluster.zs             ClusterDemon (fast Cacodemon variant), ClusterBall, ClusterBomblet
   leap.zs                LeapMancubus (Mancubus that leaps at a distant target)
+  wheel.zs               WeaponWheel (event handler: mouse-wheel weapon wheel + 30% slow motion, 8.0a)
   revive.zs              ReviveX (flashing X sprite) and ReviveMarker (co-op revive, logic is in GrapplePlayer)
   worm.zs                WormHead (boss) and WormSegment (20 followers), GRAPPLE6
   ram.zs                 RamCar (vehicle enemy, subclass of TrafficCar) and RamImp (the two riders)
@@ -162,6 +163,12 @@ Claude wrote these from memory of the API. Suspect them first when something bre
 - `WormHead` hunts the nearest living player, placed with `SetOrigin` each tic (ignores terrain, may leave the map void). Speed 30.2 (player top speed), turn 2 deg/tic (~27 m circle), drops to 45% speed when the heading error is large so it spirals in. Dormant 175 tics. Only the head does contact damage (25, 20-tic cooldown, `GrapplePlayer.Knock`).
 - 20 `WormSegment`s follow the head's path by arc length; each has a non-colliding `WormSpike` (sprite `WRMS`, 40 units tall at scale 1, placed on top of the body, `PlaceSpike()` each tic) and fires a `WormBall` (a `DoomImpBall` with `Species "WormPart"`, `+THRUSPECIES`, `+DONTHARMSPECIES`) from the spike tip every 10-20 s (`FIRE_MIN/MAX`), no LOS needed. (The old plain `DoomImpBall` hit the worm's own body: Species alone does not stop that without those flags.) The head has no spike. Damage to any part is forwarded to the head: shared 2400 HP (+50% per extra player). On death parts explode head to tail (one per 3 tics) and `Door_Open` on tag 10.
 - Unconfirmed in-game: everything. Check first: non-solid shootable parts being hit by bullets/projectiles, parts below floors, `int cool[MAXPLAYERS]`, Species, mutual class references compiling, balance.
+
+## Weapon wheel and slow motion (`wheel.zs`, branch 8.0a)
+- `WeaponWheel : EventHandler`, registered with `AddEventHandlers = "WeaponWheel"` in the MAPINFO `gameinfo` block. UI-side `InputProcess` eats mouse-wheel events: the first scroll opens the wheel (and moves one step), scrolling moves the highlight through the OWNED weapons only (wheel up = counter-clockwise, down = clockwise), left click selects the highlighted weapon and closes the wheel (the click is consumed so it never fires). The click sends net event `wheelselect` (arg = wheel index); `NetworkProcess` runs `A_SelectWeapon` if the player owns it.
+- Wheel slots, clockwise from the top: Fist, Chainsaw, SkidCannon, Shotgun, SuperShotgun, Chaingun, RocketLauncher, PlasmaRifle, BFG9000. Unowned ones are drawn desaturated and dim and are skipped. Icons are the weapon's pickup sprite, or its Ready-state sprite when there is none (Fist). The highlighted weapon's name is shown in the middle. Wedges are `Shape2D` + `Screen.DrawShapeFill` (fade-in 120 ms by `MSTime`), plus a blue screen tint.
+- Slow motion: while open it sets the engine CVar `i_timescale` to 0.3 (`SLOW_SCALE`) and back to 1.0 on close, on level load/unload, when the pawn changes or dies, when a menu opens. The engine REFUSES to change `i_timescale` in net games, so in co-op (`netgame`) the wheel works without slow motion. Everything slows, including the player's own hook and slide.
+- Unconfirmed in-game: that `InputProcess` is called without `IsUiProcessor` and eats wheel/Mouse1 events, `AddEventHandlers` key in MAPINFO, `CVar.SetFloat` on `i_timescale` from UI scope, `Shape2D`/`DrawShapeFill` drawing, `DTA_Desaturate`, the icon sprites, and that ui-scope code may read `players[]`.
 
 ## Car sounds (7.0a)
 - Files: `grapple_mod/sounds/carhonk.ogg` and `carcrash.ogg` (converted from the user's Freesound WAVs; credits in `CREDITS-SOUNDS.txt`, license still to be confirmed by the user), registered in `grapple_mod/sndinfo.txt` as `car/honk` and `car/crash` with `$limit` and `$rolloff`.

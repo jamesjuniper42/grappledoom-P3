@@ -92,3 +92,8 @@ GRAPPLE6  the worm arena (run_worm.bat): a big octagonal room with plateaus. A 2
 CO-OP REVIVE  a downed player stays down and a red X flashes over the body. A teammate who runs over
           the body revives them at 30% health (they come back without their pickups, as with any co-op
           respawn). Turn it off with the console command: revive_enabled false (host).
+
+WEAPON WHEEL + SLOW MOTION (branch 8.0a)  scroll the mouse wheel to open a wheel of all weapons.
+          Weapons you do not have are grayed out and skipped. Scroll to move, left click to pick
+          (the click does not shoot). The game runs at 30% speed while the wheel is open. In co-op the
+          wheel works but time does not slow (the engine does not allow it in net games).
