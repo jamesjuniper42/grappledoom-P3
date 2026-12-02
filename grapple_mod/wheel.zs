@@ -75,23 +75,12 @@ class WeaponWheel : EventHandler
 	}
 
 	// The engine only lets MENU code change i_timescale, so SetSlow just records what we want.
-	// UiTick then opens WheelGateMenu (an invisible one-tick menu), which calls ApplyScale().
+	// UiTick then opens WheelGateMenu (an invisible one-tick menu), which makes the SetFloat call.
 	ui void SetSlow(bool on)
 	{
 		wantScale = on ? SLOW_SCALE : 1.0;
 	}
 
-	// Called from WheelGateMenu.Ticker (menu code).
-	ui void ApplyScale()
-	{
-		double v = wantScale > 0 ? wantScale : 1.0;
-		if (!netgame)
-		{
-			CVar cv = CVar.FindCVar('i_timescale');
-			if (cv) cv.SetFloat(v);
-		}
-		appliedScale = v;
-	}
 
 	ui void OpenWheel()
 	{
@@ -308,8 +297,19 @@ class WheelGateMenu : ListMenu
 
 	override void Ticker()
 	{
+		// The SetFloat call itself has to be made from this menu class (the engine checks the
+		// calling function), so it is not delegated to the handler.
 		WeaponWheel h = WeaponWheel(EventHandler.Find("WeaponWheel"));
-		if (h) h.ApplyScale();
+		if (h)
+		{
+			double v = h.wantScale > 0 ? h.wantScale : 1.0;
+			if (!netgame)
+			{
+				CVar cv = CVar.FindCVar('i_timescale');
+				if (cv) cv.SetFloat(v);
+			}
+			h.appliedScale = v;
+		}
 		Close();
 	}
 
