@@ -173,6 +173,12 @@ class WeaponWheel : EventHandler
 			else slowMask &= ~(1 << e.Player);
 			return;
 		}
+		if (e.Name == "skiplevel")
+		{
+			Console.Printf("Level skipped (cheat).");
+			level.ExitLevel(0, false);
+			return;
+		}
 		if (e.Name != "wheelselect") return;
 		int idx = e.Args[0];
 		if (idx < 0 || idx >= SLOTS) return;

@@ -102,3 +102,5 @@ WEAPON WHEEL + SLOW MOTION (branch 8.0a)  scroll the mouse wheel to open a wheel
           (the click does not shoot). While the wheel is open the world runs at 30% speed (enemies,
           cars, projectiles) and so does your own movement; you cannot grapple while the wheel is
           open, but you can still aim with the mouse. Works in co-op too.
+
+CHEAT  open the console (the ~ key) and type: skip   -- ends the current level and goes to the next one.
