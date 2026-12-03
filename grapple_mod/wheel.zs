@@ -167,6 +167,7 @@ class WeaponWheel : EventHandler
 		if (e.Name == "wheelslow")
 		{
 			if (e.Player < 0 || e.Player >= MAXPLAYERS) return;
+			if (multiplayer) return;   // no slow motion in multiplayer: the wheel just opens
 			if (e.Args[0] != 0) slowMask |= (1 << e.Player);
 			else slowMask &= ~(1 << e.Player);
 			return;
