@@ -129,6 +129,12 @@ class GrapplePlayer : DoomPlayer
 		ClearReviveX();
 		CheckRevive();
 
+		// Weapon-wheel slow motion: all our motion is scaled by k every tic (smooth), while
+		// the discrete counters (flight time, pull timeout, autofire gap) only advance on the
+		// tics the world runs (tt).
+		double k = UpdateTimeScale();
+		bool tt = (k >= 1.0) || !level.isFrozen();
+
 		// right mouse press (edge triggered)
 		int btn = player.cmd.buttons;
 		bool held = (btn & BT_ALTATTACK) != 0;
@@ -139,7 +145,7 @@ class GrapplePlayer : DoomPlayer
 			FireHook();
 		}
 		// The gap only runs while no hook is in flight and no pull is under way.
-		if (autoGap > 0 && !pending && mstate != GS_PULL) autoGap--;
+		if (tt && autoGap > 0 && !pending && mstate != GS_PULL) autoGap--;
 		if (held && autoFire && autoGap <= 0 && !pending
 			&& mstate != GS_PULL && mstate != GS_STUCK)
 		{
@@ -147,17 +153,12 @@ class GrapplePlayer : DoomPlayer
 			FireHook();
 		}
 		prevButtons = btn;
-
-		// Weapon-wheel slow motion: the player only moves on the tics the world runs, like
-		// everything else (the buttons above are still read every tic so no click is lost).
-		if (SlowFrozenTic()) return;
-
 		CheckCarHits();
 
 		// hook in flight
 		if (pending)
 		{
-			pendTics++;
+			if (tt) pendTics++;
 			if (hookTarget) UpdateActorTarget();
 			vector3 hand = HandPos();
 			DrawRope(hand + (hookPos - hand) * (double(pendTics) / pendTotal));
@@ -202,10 +203,10 @@ class GrapplePlayer : DoomPlayer
 			}
 			else
 			{
-				pullSpeed = min(pullSpeed + PULL_ACCEL, MAX_SPEED);
+				if (tt) pullSpeed = min(pullSpeed + PULL_ACCEL, MAX_SPEED);
 				expected = min(pullSpeed, dist);
-				Vel = d * (expected / dist);
-				pullTics++;
+				Vel = d * (k * expected / dist);
+				if (tt) pullTics++;
 				DrawRope(hookPos);
 			}
 		}
@@ -240,7 +241,7 @@ class GrapplePlayer : DoomPlayer
 			// We own horizontal velocity while sliding, so the engine's floor
 			// friction never matters: we set it, the engine moves us (with wall
 			// sliding), then we measure how far we really went.
-			Vel.XY = slideVel;
+			Vel.XY = slideVel * k;
 		}
 
 		Super.Tick();
@@ -250,18 +251,21 @@ class GrapplePlayer : DoomPlayer
 		if (mstate == GS_PULL && expected > 0)
 		{
 			double moved = (pos - before).Length();
-			if (moved < expected * 0.3) stuckTics++;
-			else stuckTics = 0;
-			lastDisp = disp;
+			if (tt)
+			{
+				if (moved < expected * k * 0.3) stuckTics++;
+				else stuckTics = 0;
+			}
+			lastDisp = disp / k;
 		}
 		else if (mstate == GS_STUCK)
 		{
-			lastDisp = disp;   // carried along if we let go of a moving enemy
+			lastDisp = disp / k;   // carried along if we let go of a moving enemy
 		}
 		else if (mstate == GS_SLIDE)
 		{
 			bool ground = (pos.z - floorz) < 1.0;
-			slideVel = disp * (ground ? SLIDE_GROUND_KEEP : SLIDE_AIR_KEEP);
+			slideVel = (disp / k) * pow(ground ? SLIDE_GROUND_KEEP : SLIDE_AIR_KEEP, k);
 			ClampSlide();
 			if (ground && slideVel.Length() < SLIDE_STOP)
 			{
@@ -349,7 +353,7 @@ class GrapplePlayer : DoomPlayer
 			slideVel = pv * 0.4 + c.cvel * 0.8;
 			ClampSlide();
 			mstate = GS_SLIDE;
-			Vel.Z = CAR_LAUNCH;
+			Vel.Z = CAR_LAUNCH * KNow();
 			DamageMobj(c, c, int(dmg), 'Melee');
 		}
 		else
@@ -375,11 +379,28 @@ class GrapplePlayer : DoomPlayer
 		return h && (h.slowMask & (1 << PlayerNumber())) != 0;
 	}
 
-	// Slow motion is on (some player has the wheel open) and this is one of the frozen tics.
-	bool SlowFrozenTic()
+	// Time factor of the weapon wheel's slow motion: 1.0 normally, 0.3 while any wheel is open.
+	// Vel is in units per tic of OUR time, so when the factor changes the current velocity is
+	// rescaled, and gravity is scaled by k squared (a time-scaled fall).
+	double curK;
+
+	double KNow()
+	{
+		return curK > 0 ? curK : 1.0;
+	}
+
+	double UpdateTimeScale()
 	{
 		WeaponWheel h = WheelHandler();
-		return h && h.slowMask != 0 && level.isFrozen();
+		double want = (h && h.slowMask != 0) ? double(WeaponWheel.SLOW_RUN) / WeaponWheel.SLOW_PERIOD : 1.0;
+		double cur = KNow();
+		if (want != cur)
+		{
+			Vel = Vel * (want / cur);
+			gravity = default.gravity * want * want;
+			curK = want;
+		}
+		return want;
 	}
 
 	// ---------------- co-op revive (see revive.zs) ----------------
@@ -492,7 +513,7 @@ class GrapplePlayer : DoomPlayer
 		slideVel = v;
 		ClampSlide();
 		mstate = GS_SLIDE;
-		Vel.Z = up;
+		Vel.Z = up * KNow();
 	}
 
 	// ---------------- hook ----------------
@@ -723,7 +744,7 @@ class GrapplePlayer : DoomPlayer
 		hookTarget = null;
 		slideVel = lastDisp;
 		ClampSlide();
-		Vel.Z = clamp(Vel.Z, -MAX_SPEED, 12.0);
+		Vel.Z = clamp(Vel.Z, -MAX_SPEED * KNow(), 12.0 * KNow());
 		if (slideVel.Length() < SLIDE_STOP)
 		{
 			mstate = GS_IDLE;
