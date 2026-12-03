@@ -184,7 +184,7 @@ class WeaponWheel : EventHandler
 
 	// 30% world speed: the world runs on 3 tics of every 10 (spread out), and is frozen on the rest.
 	const KILL_CHANCE = 5;       // percent per kill by a player
-	const KILL_TICS = 35;        // 1 second of real time
+	const KILL_TICS = 70;        // 2 seconds of real time
 
 	bool SlowOn()
 	{
