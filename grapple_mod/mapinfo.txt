@@ -39,6 +39,12 @@ map GRAPPLE4 "Grapple City"
 
 map GRAPPLE5 "Grapple Tutorial"
 {
+	next = "GRAPPLE7"
+	sky1 = "SKY1"
+}
+
+map GRAPPLE7 "Grapple Imp Pit"
+{
 	next = "GRAPPLE6"
 	sky1 = "SKY1"
 }
@@ -59,4 +65,5 @@ DoomEdNums
 	30006 = WaveSpawn
 	30007 = WaveTrigger
 	30008 = WormHead
+	30009 = ImpPitDirector
 }

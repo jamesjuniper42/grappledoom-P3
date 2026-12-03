@@ -7,6 +7,7 @@ version "4.0"
 #include "ram.zs"
 #include "wave.zs"
 #include "worm.zs"
+#include "pit.zs"
 #include "revive.zs"
 #include "wheel.zs"
 

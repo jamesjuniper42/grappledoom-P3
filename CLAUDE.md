@@ -20,6 +20,7 @@ grapple_mod/
   leap.zs                LeapMancubus (Mancubus that leaps at a distant target)
   wheel.zs               WeaponWheel (event handler: mouse-wheel weapon wheel + 30% world slow motion, 8.0a)
   revive.zs              ReviveX (flashing X sprite) and ReviveMarker (co-op revive, logic is in GrapplePlayer)
+  pit.zs                 ImpPitDirector (GRAPPLE7: opens the walls when the rocket launcher is taken)
   worm.zs                WormHead (boss) and WormSegment (20 followers), GRAPPLE6
   ram.zs                 RamCar (vehicle enemy, subclass of TrafficCar) and RamImp (the two riders)
   wave.zs                WaveDirector, WaveTrigger, WaveSpawn (wave survival for GRAPPLE3)
@@ -163,6 +164,12 @@ Claude wrote these from memory of the API. Suspect them first when something bre
 - `WormHead` hunts the nearest living player, placed with `SetOrigin` each tic (ignores terrain, may leave the map void). Speed 30.2 (player top speed), turn 2 deg/tic (~27 m circle), drops to 45% speed when the heading error is large so it spirals in. Dormant 175 tics. Only the head does contact damage (25, 20-tic cooldown, `GrapplePlayer.Knock`).
 - 20 `WormSegment`s follow the head's path by arc length; each has a non-colliding `WormSpike` (sprite `WRMS`, 40 units tall at scale 1, placed on top of the body, `PlaceSpike()` each tic) and fires a `WormBall` (a `DoomImpBall` with `Species "WormPart"`, `+THRUSPECIES`, `+DONTHARMSPECIES`) from the spike tip every 10-20 s (`FIRE_MIN/MAX`), no LOS needed. (The old plain `DoomImpBall` hit the worm's own body: Species alone does not stop that without those flags.) The head has no spike. Damage to any part is forwarded to the head: shared 2400 HP (+50% per extra player). On death parts explode head to tail (one per 3 tics) and `Door_Open` on tag 10.
 - Unconfirmed in-game: everything. Check first: non-solid shootable parts being hit by bullets/projectiles, parts below floors, `int cool[MAXPLAYERS]`, Species, mutual class references compiling, balance.
+
+## Imp Pit / GRAPPLE7 (`pit.zs`, `build_map7`, branch 8.0a)
+- Level order: Tutorial (5) -> Imp Pit (7) -> Worm Arena (6) -> Speedway (2) (MAPINFO `next` of GRAPPLE5 is GRAPPLE7, GRAPPLE7's is GRAPPLE6). `run_pit.bat`.
+- Layout: inner square room 32 m (+-512, ceiling 256) with a rocket launcher (2003) at the center and four rocket boxes (2046); around it a 64-unit square ring sector (tag 7, floor = ceiling = 0, so it is a closed wall) inside a 96 m outer room (+-1536, ceiling 320) holding 80 imps (3001) on a 128-unit grid, evenly sampled, facing the middle; exit door (tag 10) and exit room in the west wall like the worm arena.
+- `ImpPitDirector` (DoomEdNum 30009, at the center): when any living player has a `RocketLauncher` it calls `Door_Open` on tag 7 (the ring rises to 4 below the lower neighbor ceiling) and prints a message; afterwards when `level.killed_monsters >= level.total_monsters` it opens tag 10. Imps are not ambushers; the closed ring blocks sight and sound until it opens. MY choices: wall ring rising like a door (not sinking), 80 on a grid, exit opens when everything is dead.
+- Unconfirmed in-game: everything (never compiled or run): the ring sector with a hole raising correctly, `level.ExecuteSpecial` for Door_Open on tag 7, `FindInventory("RocketLauncher")` on pickup, `killed_monsters`/`total_monsters` fields, imps not stuck, 80 imps' performance.
 
 ## Weapon wheel and slow motion (`wheel.zs`, branch 8.0a)
 - `WeaponWheel : EventHandler`, registered with `AddEventHandlers = "WeaponWheel"` in the MAPINFO `gameinfo` block. UI-side `InputProcess` eats mouse-wheel events: the first scroll opens the wheel (and moves one step), scrolling moves the highlight through the OWNED weapons only (wheel up = counter-clockwise, down = clockwise), left click selects the highlighted weapon and closes the wheel (the click is consumed so it never fires). The click sends net event `wheelselect` (arg = wheel index); `NetworkProcess` runs `A_SelectWeapon` if the player owns it.

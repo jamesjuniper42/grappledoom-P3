@@ -859,6 +859,49 @@ def build_map6():
     return m
 
 
+def build_map7():
+    """Imp Pit: a 32 m square room with a rocket launcher. Its walls are a closed ring sector
+    (tag 7) that rises when the launcher is picked up (pit.zs), revealing 80 imps in the big
+    room around it."""
+    m = Map()
+    A = 1536                                            # outer room half-size
+    outer = m.S(0, 320, 192, ftex="FLOOR4_8", ctex="CEIL3_5", wall="BROWN1")
+    ring = m.S(0, 0, 192, ftex="FLOOR4_8", ctex="CEIL3_5", wall="DOORTRAK", tag=7)
+    inner = m.S(0, 256, 224, ftex="FLAT1", ctex="CEIL3_5", wall="STARTAN3")
+    m.poly(outer, [(-A, A), (A, A), (A, -A), (-A, -A), (-A, -96), (-A, 96)])
+    m.box(ring, -576, -576, 576, 576, outer)
+    m.box(inner, -512, -512, 512, 512, ring)
+
+    # exit door and exit room beyond the west wall (same layout as the worm arena)
+    door = m.S(0, 0, 176, ftex="FLOOR4_8", ctex="CEIL3_5", wall="DOORTRAK", tag=10)
+    room = m.S(0, 160, 176, ftex="FLOOR4_8", ctex="CEIL3_5", wall="STARTAN3")
+    m.poly(door, [(-A - 64, -96), (-A - 64, 96), (-A, 96), (-A, -96)])
+    m.poly(room, [(-A - 400, -296), (-A - 400, -96), (-A - 400, 96), (-A - 400, 296),
+                  (-A - 64, 296), (-A - 64, 96), (-A - 64, -96), (-A - 64, -296)])
+    door_line = ((-A, -96), (-A, 96))
+    m.specials[door_line] = dict(dontpegtop=True)
+    m.override[door_line] = dict(texturetop="BIGDOOR2")
+    exit_line = ((-A - 400, -96), (-A - 400, 96))
+    m.specials[exit_line] = dict(special=243, arg0=0, playeruse=True)       # Exit_Normal
+    m.override[exit_line] = dict(texturemiddle="SW1EXIT")
+
+    m.things = [
+        (0, -380, 90, 1), (-60, -380, 90, 2), (60, -380, 90, 3), (0, -320, 90, 4),
+        (0, 0, 90, 2003),                                            # rocket launcher
+        (-380, -380, 0, 2046), (380, -380, 0, 2046), (-380, 380, 0, 2046), (380, 380, 0, 2046),
+        (0, 0, 0, 30009),                                            # the pit director
+        (-A - 250, 0, 0, 2012),                                      # medikit in the exit room
+    ]
+    # 80 imps on a 128-unit grid in the outer room (outside the wall ring), spread evenly
+    pts = [(x, y) for x in range(-1472, 1473, 128) for y in range(-1472, 1473, 128)
+           if (abs(x) >= 704 or abs(y) >= 704) and not (x <= -A + 200 and abs(y) < 200)]
+    step = len(pts) / 80.0
+    for i in range(80):
+        x, y = pts[int(i * step)]
+        m.things.append((x, y, int(math.degrees(math.atan2(-y, -x))) % 360, 3001))
+    return m
+
+
 # --------------------------------------------------------------------------
 # Static checks on the ZScript (there is no compiler here)
 # --------------------------------------------------------------------------
@@ -911,6 +954,7 @@ if __name__ == "__main__":
     write_map("GRAPPLE4", "grapple4.wad", build_map4())
     write_map("GRAPPLE5", "grapple5.wad", build_map5())
     write_map("GRAPPLE6", "grapple6.wad", build_map6())
+    write_map("GRAPPLE7", "grapple7.wad", build_map7())
 
     with zipfile.ZipFile("GrappleMod.pk3", "w", zipfile.ZIP_DEFLATED) as z:
         for root, _, files in os.walk(SRC):

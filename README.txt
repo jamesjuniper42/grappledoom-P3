@@ -84,10 +84,14 @@ TROUBLESHOOTING
 - From a WSL terminal you can also run:
     ./gzdoom.exe -iwad freedoom2.wad -file GrappleMod.pk3 +map GRAPPLE1
 
+GRAPPLE7  the imp pit (run_pit.bat): you start in a closed square room with a rocket launcher (and
+          rocket boxes). Pick up the launcher and the walls rise, revealing 80 imps. Kill them all
+          to open the west exit door. Order: tutorial -> imp pit -> worm arena -> speedway.
+
 GRAPPLE6  the worm arena (run_worm.bat): a big octagonal room with plateaus. A 20-segment worm
           chases you at your own top speed but turns slowly, so dodge and let it loop back.
           Only its head hurts on contact; every segment shoots imp fireballs now and then.
-          Kill it to open the west exit door. Order: tutorial -> worm arena -> speedway.
+          Kill it to open the west exit door. Order: tutorial -> imp pit -> worm arena -> speedway.
 
 CO-OP REVIVE  a downed player stays down and a red X flashes over the body. A teammate who runs over
           the body revives them at 30% health (they come back without their pickups, as with any co-op
