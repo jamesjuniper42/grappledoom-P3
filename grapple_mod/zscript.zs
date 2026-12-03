@@ -265,7 +265,7 @@ class GrapplePlayer : DoomPlayer
 		else if (mstate == GS_SLIDE)
 		{
 			bool ground = (pos.z - floorz) < 1.0;
-			slideVel = (disp / k) * pow(ground ? SLIDE_GROUND_KEEP : SLIDE_AIR_KEEP, k);
+			slideVel = (disp / k) * exp(log(ground ? SLIDE_GROUND_KEEP : SLIDE_AIR_KEEP) * k);
 			ClampSlide();
 			if (ground && slideVel.Length() < SLIDE_STOP)
 			{
