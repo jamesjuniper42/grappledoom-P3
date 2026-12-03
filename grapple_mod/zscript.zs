@@ -132,6 +132,7 @@ class GrapplePlayer : DoomPlayer
 		// right mouse press (edge triggered)
 		int btn = player.cmd.buttons;
 		bool held = (btn & BT_ALTATTACK) != 0;
+		if (WheelOpen()) held = false;       // no grappling while the weapon wheel is up
 		if (!held) autoFire = false;
 		if (held && !(prevButtons & BT_ALTATTACK))
 		{
@@ -146,6 +147,11 @@ class GrapplePlayer : DoomPlayer
 			FireHook();
 		}
 		prevButtons = btn;
+
+		// Weapon-wheel slow motion: the player only moves on the tics the world runs, like
+		// everything else (the buttons above are still read every tic so no click is lost).
+		if (SlowFrozenTic()) return;
+
 		CheckCarHits();
 
 		// hook in flight
@@ -356,6 +362,26 @@ class GrapplePlayer : DoomPlayer
 
 	// A shove from something that hit us (the worm's head): drops any pull or hang and
 	// starts us sliding away at v, with a small hop.
+	// ---------------- weapon wheel (see wheel.zs) ----------------
+	WeaponWheel WheelHandler()
+	{
+		return WeaponWheel(EventHandler.Find("WeaponWheel"));
+	}
+
+	// This player has the weapon wheel open: no grappling.
+	bool WheelOpen()
+	{
+		WeaponWheel h = WheelHandler();
+		return h && (h.slowMask & (1 << PlayerNumber())) != 0;
+	}
+
+	// Slow motion is on (some player has the wheel open) and this is one of the frozen tics.
+	bool SlowFrozenTic()
+	{
+		WeaponWheel h = WheelHandler();
+		return h && h.slowMask != 0 && level.isFrozen();
+	}
+
 	// ---------------- co-op revive (see revive.zs) ----------------
 	const REVIVE_FRACTION = 0.3;     // health a revived player comes back with
 	const REVIVE_REACH = 16.0;       // extra reach beyond both radii
