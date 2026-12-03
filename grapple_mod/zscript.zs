@@ -392,7 +392,7 @@ class GrapplePlayer : DoomPlayer
 	double UpdateTimeScale()
 	{
 		WeaponWheel h = WheelHandler();
-		double want = (h && h.slowMask != 0) ? double(WeaponWheel.SLOW_RUN) / WeaponWheel.SLOW_PERIOD : 1.0;
+		double want = (h && h.SlowOn()) ? double(WeaponWheel.SLOW_RUN) / WeaponWheel.SLOW_PERIOD : 1.0;
 		double cur = KNow();
 		if (want != cur)
 		{

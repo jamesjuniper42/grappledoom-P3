@@ -27,6 +27,7 @@ class WeaponWheel : EventHandler
 	ui int openMs;
 	ui Actor wheelPawn;          // the pawn that opened it: if it changes, the wheel closes
 	ui Shape2D shp;
+	int killSlow;                // play side: tics of kill slow motion left (real time)
 	int slowMask;                // play side: bit per player that has the wheel open
 	int slowPhase;
 	bool slowWasOn;
@@ -182,9 +183,26 @@ class WeaponWheel : EventHandler
 	}
 
 	// 30% world speed: the world runs on 3 tics of every 10 (spread out), and is frozen on the rest.
+	const KILL_CHANCE = 5;       // percent per kill by a player
+	const KILL_TICS = 35;        // 1 second of real time
+
+	bool SlowOn()
+	{
+		return slowMask != 0 || killSlow > 0;
+	}
+
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (multiplayer || !e.Thing || !e.Thing.bIsMonster) return;
+		Actor src = e.DamageSource ? e.DamageSource : e.Inflictor;
+		if (!src || !src.player) return;
+		if (random(1, 100) <= KILL_CHANCE) killSlow = KILL_TICS;
+	}
+
 	override void WorldTick()
 	{
-		if (slowMask == 0)
+		if (killSlow > 0) killSlow--;
+		if (!SlowOn())
 		{
 			if (slowWasOn)
 			{
@@ -202,6 +220,7 @@ class WeaponWheel : EventHandler
 	override void WorldUnloaded(WorldEvent e)
 	{
 		slowMask = 0;
+		killSlow = 0;
 		slowPhase = 0;
 		slowWasOn = false;
 	}
