@@ -224,7 +224,7 @@ class WeaponWheel : EventHandler
 	// Sets the pitch of every sound currently playing on an actor (channels 0..7). Sounds that start
 	// during slow motion are caught on the next tic. World sounds (doors, ambience) are not actors
 	// and are not affected.
-	void SetAllPitch(double pitch)
+	void SetAllPitch(double pit)
 	{
 		ThinkerIterator it = ThinkerIterator.Create("Actor");
 		Actor a;
@@ -232,7 +232,7 @@ class WeaponWheel : EventHandler
 		{
 			for (int ch = 0; ch < 8; ch++)
 			{
-				if (a.IsActorPlayingSound(ch)) a.A_SoundPitch(ch, pitch);
+				if (a.IsActorPlayingSound(ch)) a.A_SoundPitch(ch, pit);
 			}
 		}
 	}
