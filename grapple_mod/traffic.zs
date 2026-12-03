@@ -342,6 +342,7 @@ class TrafficCar : Actor
 
 	override void Tick()
 	{
+		if (isFrozen()) return;
 		if (health <= 0)
 		{
 			Super.Tick();
@@ -599,6 +600,7 @@ class TrafficSpawner : Actor
 
 	override void Tick()
 	{
+		if (isFrozen()) return;
 		Super.Tick();
 		timer++;
 		if ((timer % 70) != 0) return;

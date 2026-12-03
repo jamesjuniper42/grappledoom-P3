@@ -52,6 +52,7 @@ class LeapMancubus : Fatso
 	// only runs every 4th tic, so the wait was four times too long.)
 	override void Tick()
 	{
+		if (isFrozen()) return;
 		Super.Tick();
 		if (leapCooldown > 0) leapCooldown--;
 	}

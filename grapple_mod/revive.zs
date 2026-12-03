@@ -14,6 +14,7 @@ class ReviveX : Actor
 		Height 1;
 		+NOGRAVITY
 		+NOINTERACTION
+		+NOTIMEFREEZE
 		+BRIGHT
 	}
 	States
@@ -37,6 +38,7 @@ class ReviveMarker : Actor
 		Height 1;
 		+NOGRAVITY
 		+NOINTERACTION
+		+NOTIMEFREEZE
 		+INVISIBLE
 	}
 	States

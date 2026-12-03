@@ -143,6 +143,7 @@ class WormSegment : Actor
 
 	override void Tick()
 	{
+		if (isFrozen()) return;
 		// Alive segments are moved only by the head, and never run the engine's own
 		// movement (it would snap a part that is below the floor back up).
 		if (health <= 0)
@@ -327,6 +328,7 @@ class WormHead : Actor
 
 	override void Tick()
 	{
+		if (isFrozen()) return;
 		if (health <= 0)
 		{
 			DeathTick();

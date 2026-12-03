@@ -77,6 +77,7 @@ class WaveDirector : Actor
 
 	override void Tick()
 	{
+		if (isFrozen()) return;
 		Super.Tick();
 		timer++;
 		if (timer == 70)

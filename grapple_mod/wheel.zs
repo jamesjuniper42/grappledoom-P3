@@ -6,9 +6,11 @@
 //  - While the wheel is open, scrolling moves the highlight through the owned weapons and
 //    a left click selects the highlighted weapon and closes the wheel. The click does not
 //    fire the weapon.
-//  - While the wheel is open the game runs at 30% speed (the engine's i_timescale CVar).
-//    The engine refuses to change it in net games, so in co-op the wheel works without
-//    slow motion.
+//  - While the wheel is open the WORLD runs at 30% speed; players are not slowed (so you can
+//    still hook, shoot and aim at full speed). The engine does not let scripts change its
+//    i_timescale CVar, so the slowdown is done with the level's time-freeze: the world is frozen
+//    on 7 tics out of every 10 (Level.SetFrozen), and the player pawns are +NOTIMEFREEZE.
+//    Actors with their own Tick() check isFrozen() at the top.
 //
 // The UI side (input, drawing, the time scale) lives in WeaponWheel; the weapon switch
 // itself is a net event handled on the play side.
@@ -16,7 +18,8 @@
 class WeaponWheel : EventHandler
 {
 	const SLOTS = 9;
-	const SLOW_SCALE = 0.3;      // game speed while the wheel is up
+	const SLOW_RUN = 3;          // the world runs on this many tics...
+	const SLOW_PERIOD = 10;      // ...out of every this many (30%)
 	const FADE_MS = 120;         // fade-in time
 
 	ui bool isOpen;
@@ -24,8 +27,9 @@ class WeaponWheel : EventHandler
 	ui int openMs;
 	ui Actor wheelPawn;          // the pawn that opened it: if it changes, the wheel closes
 	ui Shape2D shp;
-	ui double wantScale;         // game speed we want (1.0 or SLOW_SCALE); 0 means "not set yet"
-	ui double appliedScale;      // what i_timescale was last set to
+	int slowMask;                // play side: bit per player that has the wheel open
+	int slowPhase;
+	bool slowWasOn;
 
 	// The wheel's weapons, clockwise from the top.
 	static clearscope String WheelName(int i)
@@ -74,13 +78,11 @@ class WeaponWheel : EventHandler
 		return 0;
 	}
 
-	// The engine only lets MENU code change i_timescale, so SetSlow just records what we want.
-	// UiTick then opens WheelGateMenu (an invisible one-tick menu), which makes the SetFloat call.
+	// Tell the play side to slow the world (or not) for this player.
 	ui void SetSlow(bool on)
 	{
-		wantScale = on ? SLOW_SCALE : 1.0;
+		EventHandler.SendNetworkEvent("wheelslow", on ? 1 : 0);
 	}
-
 
 	ui void OpenWheel()
 	{
@@ -151,14 +153,6 @@ class WeaponWheel : EventHandler
 
 	override void UiTick()
 	{
-		// bring i_timescale in line with what we want (never in net games: the engine refuses)
-		double want = wantScale > 0 ? wantScale : 1.0;
-		double have = appliedScale > 0 ? appliedScale : 1.0;
-		if (want != have && !netgame && !Menu.GetCurrentMenu())
-		{
-			Menu.SetMenu("WheelGate");
-		}
-
 		if (!isOpen) return;
 		Actor pm = players[consoleplayer].mo;
 		if (gamestate != GS_LEVEL || !pm || pm != wheelPawn || pm.health <= 0 || Menu.GetCurrentMenu())
@@ -170,6 +164,13 @@ class WeaponWheel : EventHandler
 	// ---- play side ----
 	override void NetworkProcess(ConsoleEvent e)
 	{
+		if (e.Name == "wheelslow")
+		{
+			if (e.Player < 0 || e.Player >= MAXPLAYERS) return;
+			if (e.Args[0] != 0) slowMask |= (1 << e.Player);
+			else slowMask &= ~(1 << e.Player);
+			return;
+		}
 		if (e.Name != "wheelselect") return;
 		int idx = e.Args[0];
 		if (idx < 0 || idx >= SLOTS) return;
@@ -177,6 +178,31 @@ class WeaponWheel : EventHandler
 		class<Weapon> w = WheelClass(idx);
 		if (!pm || pm.health <= 0 || !w || !pm.FindInventory(w)) return;
 		pm.A_SelectWeapon(w);
+	}
+
+	// 30% world speed: the world runs on 3 tics of every 10 (spread out), and is frozen on the rest.
+	override void WorldTick()
+	{
+		if (slowMask == 0)
+		{
+			if (slowWasOn)
+			{
+				slowWasOn = false;
+				slowPhase = 0;
+				Level.SetFrozen(false);
+			}
+			return;
+		}
+		slowWasOn = true;
+		slowPhase = (slowPhase + 1) % SLOW_PERIOD;
+		Level.SetFrozen(((slowPhase * SLOW_RUN) % SLOW_PERIOD) >= SLOW_RUN);
+	}
+
+	override void WorldUnloaded(WorldEvent e)
+	{
+		slowMask = 0;
+		slowPhase = 0;
+		slowWasOn = false;
 	}
 
 	// ---- drawing ----
@@ -282,38 +308,3 @@ class WeaponWheel : EventHandler
 	}
 }
 
-
-// Invisible menu, open for exactly one tick: menu code is the only place the engine lets a
-// script change the i_timescale CVar. WeaponWheel.UiTick opens it with Menu.SetMenu("WheelGate")
-// (see menudef.txt); its Ticker applies the wanted speed and closes it again.
-class WheelGateMenu : ListMenu
-{
-	override void Init(Menu parent, ListMenuDescriptor desc)
-	{
-		Super.Init(parent, desc);
-		DontDim = true;
-		DontBlur = true;
-	}
-
-	override void Ticker()
-	{
-		// The SetFloat call itself has to be made from this menu class (the engine checks the
-		// calling function), so it is not delegated to the handler.
-		WeaponWheel h = WeaponWheel(EventHandler.Find("WeaponWheel"));
-		if (h)
-		{
-			double v = h.wantScale > 0 ? h.wantScale : 1.0;
-			if (!netgame)
-			{
-				CVar cv = CVar.FindCVar('i_timescale');
-				if (cv) cv.SetFloat(v);
-			}
-			h.appliedScale = v;
-		}
-		Close();
-	}
-
-	override void Drawer()
-	{
-	}
-}

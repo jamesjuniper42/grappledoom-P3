@@ -72,6 +72,7 @@ class SkidBolt : Actor
 	{
 		Radius 13;
 		Height 8;
+		+NOTIMEFREEZE         // your own bolts are not slowed by the weapon wheel
 		Speed 25;
 		Damage 5;
 		Projectile;
@@ -95,6 +96,7 @@ class SkidBolt : Actor
 
 	override void Tick()
 	{
+		if (isFrozen()) return;
 		if (!sliding)
 		{
 			// About to reach the floor this tic: start sliding instead of exploding.

@@ -1,6 +1,0 @@
-// Invisible one-tick menu used by wheel.zs to change the engine's i_timescale CVar
-// (only menu code may do that).
-ListMenu "WheelGate"
-{
-	Class "WheelGateMenu"
-}

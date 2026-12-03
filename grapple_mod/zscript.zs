@@ -18,6 +18,7 @@ class RopeBead : Actor
 {
 	Default
 	{
+		+NOTIMEFREEZE
 		Radius 1;
 		Height 1;
 		+NOINTERACTION
@@ -105,6 +106,7 @@ class GrapplePlayer : DoomPlayer
 	{
 		Player.DisplayName "Grapple Marine";
 		Player.JumpZ 0;
+		+NOTIMEFREEZE             // the weapon wheel's slow motion freezes the world, not the player
 		// Kill walking: WASD / arrows / strafe all produce zero thrust.
 		Player.ForwardMove 0, 0;
 		Player.SideMove 0, 0;

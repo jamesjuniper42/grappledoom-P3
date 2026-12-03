@@ -95,5 +95,5 @@ CO-OP REVIVE  a downed player stays down and a red X flashes over the body. A te
 
 WEAPON WHEEL + SLOW MOTION (branch 8.0a)  scroll the mouse wheel to open a wheel of all weapons.
           Weapons you do not have are grayed out and skipped. Scroll to move, left click to pick
-          (the click does not shoot). The game runs at 30% speed while the wheel is open. In co-op the
-          wheel works but time does not slow (the engine does not allow it in net games).
+          (the click does not shoot). While the wheel is open the world runs at 30% speed (enemies,
+          cars, projectiles) but you still move, hook and aim at full speed. Works in co-op too.

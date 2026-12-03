@@ -66,6 +66,7 @@ class RamCar : TrafficCar
 
 	override void Tick()
 	{
+		if (isFrozen()) return;
 		if (health <= 0)
 		{
 			Super.Tick();
@@ -321,6 +322,7 @@ class RamImp : Actor
 
 	override void Tick()
 	{
+		if (isFrozen()) return;
 		Super.Tick();
 		if (health <= 0) return;
 
