@@ -219,6 +219,24 @@ class WeaponWheel : EventHandler
 		if (hit) killSlow = KILL_TICS;
 	}
 
+	const SLOW_PITCH = 0.5;      // sound pitch while slowed (1.0 = normal)
+
+	// Sets the pitch of every sound currently playing on an actor (channels 0..7). Sounds that start
+	// during slow motion are caught on the next tic. World sounds (doors, ambience) are not actors
+	// and are not affected.
+	void SetAllPitch(double pitch)
+	{
+		ThinkerIterator it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			for (int ch = 0; ch < 8; ch++)
+			{
+				if (a.IsActorPlayingSound(ch)) a.A_SoundPitch(ch, pitch);
+			}
+		}
+	}
+
 	override void WorldTick()
 	{
 		if (killSlow > 0) killSlow--;
@@ -229,10 +247,12 @@ class WeaponWheel : EventHandler
 				slowWasOn = false;
 				slowPhase = 0;
 				Level.SetFrozen(false);
+				SetAllPitch(1.0);
 			}
 			return;
 		}
 		slowWasOn = true;
+		SetAllPitch(SLOW_PITCH);
 		slowPhase = (slowPhase + 1) % SLOW_PERIOD;
 		Level.SetFrozen(((slowPhase * SLOW_RUN) % SLOW_PERIOD) >= SLOW_RUN);
 	}
