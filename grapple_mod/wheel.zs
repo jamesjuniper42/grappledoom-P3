@@ -191,12 +191,32 @@ class WeaponWheel : EventHandler
 		return slowMask != 0 || killSlow > 0;
 	}
 
+	// The player behind a death: WorldThingDied only reliably fills e.Thing and e.Inflictor, and the
+	// inflictor is often the missile or bullet puff, whose target is the shooter.
+	bool KilledByPlayer(WorldEvent e)
+	{
+		Actor c[3];
+		c[0] = e.DamageSource;
+		c[1] = e.Inflictor;
+		c[2] = e.Inflictor ? e.Inflictor.target : null;
+		for (int i = 0; i < 3; i++)
+		{
+			if (c[i] && c[i].player) return true;
+		}
+		return false;
+	}
+
 	override void WorldThingDied(WorldEvent e)
 	{
 		if (multiplayer || !e.Thing || !e.Thing.bIsMonster) return;
-		Actor src = e.DamageSource ? e.DamageSource : e.Inflictor;
-		if (!src || !src.player) return;
-		if (e.Thing is "PinkImp" || random(1, 100) <= KILL_CHANCE) killSlow = KILL_TICS;
+		bool pink = e.Thing is "PinkImp";
+		bool byPlayer = KilledByPlayer(e);
+		bool hit = pink || (byPlayer && random(1, 100) <= KILL_CHANCE);
+		CVar dbg = CVar.FindCVar('leap_debug');
+		if (dbg && dbg.GetBool())
+			Console.Printf("Kill slow-mo: %s died, by player %d, inflictor %s, slow %d",
+				e.Thing.GetClassName(), byPlayer, e.Inflictor ? e.Inflictor.GetClassName() : 'none', hit);
+		if (hit) killSlow = KILL_TICS;
 	}
 
 	override void WorldTick()
