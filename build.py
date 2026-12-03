@@ -861,7 +861,7 @@ def build_map6():
 
 def build_map7():
     """Imp Pit: a 32 m square room with a rocket launcher. Its walls are a closed ring sector
-    (tag 7) that rises when the launcher is picked up (pit.zs), revealing 80 imps in the big
+    (tag 7) that rises when the launcher is picked up (pit.zs), revealing 90 imps and 10 pink imps in the big
     room around it."""
     m = Map()
     A = 1536                                            # outer room half-size
@@ -892,13 +892,13 @@ def build_map7():
         (0, 0, 0, 30009),                                            # the pit director
         (-A - 250, 0, 0, 2012),                                      # medikit in the exit room
     ]
-    # 80 imps on a 128-unit grid in the outer room (outside the wall ring), spread evenly
+    # 90 imps + 10 pink imps on a 128-unit grid in the outer room (outside the wall ring), spread evenly
     pts = [(x, y) for x in range(-1472, 1473, 128) for y in range(-1472, 1473, 128)
            if (abs(x) >= 704 or abs(y) >= 704) and not (x <= -A + 200 and abs(y) < 200)]
-    step = len(pts) / 80.0
-    for i in range(80):
+    step = len(pts) / 100.0
+    for i in range(100):                                # every 10th is a pink imp (30010)
         x, y = pts[int(i * step)]
-        m.things.append((x, y, int(math.degrees(math.atan2(-y, -x))) % 360, 3001))
+        m.things.append((x, y, int(math.degrees(math.atan2(-y, -x))) % 360, 30010 if i % 10 == 5 else 3001))
     return m
 
 

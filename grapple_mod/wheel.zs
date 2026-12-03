@@ -196,7 +196,7 @@ class WeaponWheel : EventHandler
 		if (multiplayer || !e.Thing || !e.Thing.bIsMonster) return;
 		Actor src = e.DamageSource ? e.DamageSource : e.Inflictor;
 		if (!src || !src.player) return;
-		if (random(1, 100) <= KILL_CHANCE) killSlow = KILL_TICS;
+		if (e.Thing is "PinkImp" || random(1, 100) <= KILL_CHANCE) killSlow = KILL_TICS;
 	}
 
 	override void WorldTick()

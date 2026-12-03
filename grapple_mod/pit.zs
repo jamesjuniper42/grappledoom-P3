@@ -1,6 +1,17 @@
 // GRAPPLE7 "Imp Pit": a closed square room with a rocket launcher in it. When a player picks the
 // launcher up, the walls (the ring sector tagged WALL_TAG) rise and 80 imps are revealed.
 // When every monster on the map is dead the exit door (tag 10) opens.
+// A pink imp: an ordinary Imp with a pink tint. Killing one always triggers kill slow motion
+// (see WeaponWheel.WorldThingDied).
+class PinkImp : DoomImp
+{
+	Default
+	{
+		Translation "0:255=%[0,0,0]:[2.0,0.9,1.5]";
+		Tag "Pink Imp";
+	}
+}
+
 class ImpPitDirector : Actor
 {
 	const WALL_TAG = 7;

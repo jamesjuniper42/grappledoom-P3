@@ -85,7 +85,7 @@ TROUBLESHOOTING
     ./gzdoom.exe -iwad freedoom2.wad -file GrappleMod.pk3 +map GRAPPLE1
 
 GRAPPLE7  the imp pit (run_pit.bat): you start in a closed square room with a rocket launcher (and
-          rocket boxes). Pick up the launcher and the walls rise, revealing 80 imps. Kill them all
+          rocket boxes). Pick up the launcher and the walls rise, revealing 90 imps plus 10 pink imps (killing a pink imp always triggers slow motion). Kill them all
           to open the west exit door. Order: tutorial -> imp pit -> worm arena -> speedway.
 
 GRAPPLE6  the worm arena (run_worm.bat): a big octagonal room with plateaus. A 20-segment worm

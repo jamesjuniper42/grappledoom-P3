@@ -66,4 +66,5 @@ DoomEdNums
 	30007 = WaveTrigger
 	30008 = WormHead
 	30009 = ImpPitDirector
+	30010 = PinkImp
 }
