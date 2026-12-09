@@ -1,16 +1,40 @@
-GRAPPLE YARD  -  mouse-only grappling hook mod for GZDoom
+Welcome to GrappleDoom. This is a Doom mod that relies on grapple-hook based
+movement. Indeed, the only way to move is with a grappling hook. Right click
+to fire the grappling hook, if you hit a wall or ceiling you will pull yourself
+to it, and if you hit the floor you will slide along it. You can also use the
+mouse wheel to switch weapons (or press the number keys on the keyboard, though
+the mod still works without a keyboard) This mod also features a few new enemies
+(such as a flying enemy that shoot clusters of explosives, a pair of imps driving
+a car, and the worm) as well as a slow motion mechanic, and it includes four 
+short levels to explore theses mechanics. 
+
+There is a multiplayer option, though it hasn't been tested very much. There is
+also supposed to be an enemy called the 'leaping mancubus' though that one didn't
+work very well, it still shoots at the player but doesn't move the way I wanted so
+I don't include it in many levels. 
+
+The project is fairly proof-of-concept so far, it's got a good feel to it and 
+some fun features, but it just needs more stuff to be finished, more enemies
+and weapons, and more polished level design. Because the mod revolves around
+a completely new movement mechanic, pretty much the entire game needs to be
+redesigned from the ground up to accommodate this mechanic. Which is more than
+what a full-time student can accomplish in a few weeks. 
+
+This mod was coded entirely with claude. I pretty much just tested and requested 
+changes. This mod uses assets from Freedoom and uses the GZDoom engine.
+
+
 
 You do NOT need Doom 2. This package includes Freedoom: Phase 2
 (freedoom2.wad), a free replacement for the Doom 2 IWAD. See COPYING.txt
 and CREDITS.txt for its license and credits.
 
 This package also includes GZDoom.
-(For a version without GZDoom, view branch just-mod-and-freedoom)
-(And if you don't want freedoom2 either, you just need GrappleMod.pk. README and run_grapple are optional)
+
 
 SETUP
-1. Run the game through run_grapple.bat.
-   (alternatively, run: gzdoom.exe and add "-iwad freedoom2.wad -file GrappleMod.pk3 +map GRAPPLE1" to the command line)
+1. Run the game through run_game
+   alternatively, in the command line, run: ./gzdoom.exe -iwad freedoom2.wad -file GrappleMod.pk3
 2. If right click does nothing: open the console with ~ and type
         bind mouse2 +altattack
 
@@ -25,11 +49,7 @@ CLUSTER DEMON  a fast cacodemon variant (placed in both maps). Flies at 3x run s
           to 0.5x within 20 m, fires twice as often. Its shot explodes like a rocket, then
           throws three gravity-affected bomblets that each explode on impact.
 
-LEAPER  a mancubus (speedway only) that leaps 5 m high and 10 m forward at you when you are
-          more than 30 m away. It cannot shoot while in the air.
-
-INVINCIBILITY  open the console (~) and type  invincible  to toggle it on and off.
-          (The built-in  god  command does the same thing.)
+INVINCIBILITY  open the console (~) and type 'invincible' or 'god' to toggle it on and off.
 
 SKID CANNON  the starting weapon (replaces the pistol). Fires plasma-style bolts at the
           plasma rifle's rate. A bolt that hits the floor slides along it in the direction it
